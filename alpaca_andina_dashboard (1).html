@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dashboard de Marketing · Alpaca Andina</title>
+<style>
+:root{--bg:#eaf5ee;--card:#f8fcf9;--ink:#1f3a2c;--muted:#5b7767;--line:#cfe5d6;--navy:#2f6b4f;--gold:#9fd6b2;--soft:#d8eedf;--inp:#e3f3e8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a14;--card:#16251c;--ink:#e3f1e8;--muted:#9ab8a5;--line:#2a4033;--navy:#8fd1a8;--gold:#5fae80;--soft:#1e3326;--inp:#21382a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a14;--card:#16251c;--ink:#e3f1e8;--muted:#9ab8a5;--line:#2a4033;--navy:#8fd1a8;--gold:#5fae80;--soft:#1e3326;--inp:#21382a;color-scheme:dark}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Arial,Helvetica,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 10px}
+.sub{color:var(--muted);font-size:12px;margin:2px 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+button{font:inherit;background:var(--navy);color:var(--bg);border:0;border-radius:6px;padding:6px 10px;cursor:pointer;font-weight:bold}
+input,select{font:inherit;color:var(--ink);background:var(--inp);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--soft);border-radius:10px;padding:12px;text-align:center}
+.kpi .l{font-size:12px;color:var(--muted);font-weight:bold}.kpi .v{font-size:26px;font-weight:bold;color:var(--navy);margin:2px 0}.kpi .d{font-size:11px;color:var(--muted)}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.cv{position:relative;height:260px}
+.scroll{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{background:var(--navy);color:var(--bg);padding:6px 8px;text-align:center;font-size:12px}
+td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right}td:first-child{text-align:left}
+.msg{font-size:12px;color:var(--muted);margin-top:6px}
+</style></head><body><div class="wrap">
+<div class="bar" style="justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:10px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="44" height="44" aria-label="Logo Alpaca Andina" role="img"><circle cx="24" cy="24" r="24" fill="var(--navy)"/><g fill="var(--card)"><ellipse cx="19" cy="9" rx="1.9" ry="5" transform="rotate(-25 19 9)"/><ellipse cx="31" cy="8" rx="1.9" ry="5" transform="rotate(25 31 8)"/><path d="M20 48C20 38 21 33 22 27h9c1 6 2 12 2 21z"/><ellipse cx="26" cy="21" rx="8.5" ry="7.5"/><ellipse cx="33" cy="24.5" rx="5" ry="3.6"/><circle cx="21.5" cy="12.5" r="4.6"/><circle cx="27" cy="11" r="5"/><circle cx="31.5" cy="13" r="3.8"/><circle cx="17.5" cy="16" r="3.4"/><circle cx="19" cy="36" r="3.2"/><circle cx="33" cy="38" r="3.2"/><circle cx="21" cy="42" r="3"/><circle cx="32" cy="44" r="3"/></g><circle cx="28.5" cy="20.5" r="1.3" fill="var(--navy)"/><ellipse cx="36.7" cy="24" rx="1" ry=".8" fill="var(--navy)"/></svg>
+<h1>Dashboard de Marketing · Alpaca Andina</h1></div><button id="th" type="button">Claro / oscuro</button></div>
+
+<div class="card" style="margin-top:14px"><div class="bar">
+<label>Excel de datos (.xlsx)<input type="file" id="file" accept=".xlsx,.xls"></label>
+<label>Desde<input type="date" id="f_d"></label><label>Hasta<input type="date" id="f_h"></label>
+<label>Canal<select id="f_c"><option>Todos</option></select></label></div>
+<div class="msg" id="status">Columnas esperadas: Semana, Canal, Impresiones, Clics, Inversion, Conversiones, Ingresos. ROAS y CPA usan solo Google y Meta.</div></div>
+
+<div class="kpis" id="kpis"></div>
+<div class="charts">
+<div class="card"><h2>Conversiones por semana</h2><div class="cv"><canvas id="c1"></canvas></div></div>
+<div class="card"><h2>Ingresos por canal (S/)</h2><div class="cv"><canvas id="c2"></canvas></div></div></div>
+
+<div class="card"><h2>KPIs por canal</h2><div class="scroll"><table id="tch"></table></div></div>
+
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let rows=[],ch1,ch2;
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate());
+function pdate(v){
+ if(v instanceof Date)return iso(new Date(v.getTime()+12*36e5));
+ if(typeof v==="number"&&v>20000)return iso(new Date((v-25569)*864e5));
+ const s=String(v).trim();let m;
+ if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return m[1]+"-"+pad(m[2])+"-"+pad(m[3]);
+ if(m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/)){let y=+m[3];if(y<100)y+=2000;return y+"-"+pad(m[2])+"-"+pad(m[1])}
+ return null}
+function pnum(v){
+ if(typeof v==="number")return v;
+ let s=String(v).replace(/[^\d.,-]/g,"");if(!s)return 0;
+ if(s.includes(",")&&s.includes("."))s=s.replace(/,/g,"");
+ else if(s.includes(",")){s=/^-?\d{1,3}(,\d{3})+$/.test(s)?s.replace(/,/g,""):s.replace(",",".")}
+ const n=parseFloat(s);return isNaN(n)?0:n}
+const cnt=v=>{const n=pnum(v);return Number.isInteger(n)?n:Math.round(n*1000)};
+function fromTable(t){
+ t=t.filter(r=>r.some(c=>String(c).trim()!==""));if(!t.length)return[];
+ const keys={semana:0,fecha:0,canal:1,impresiones:2,clics:3,inversion:4,conversiones:5,ingresos:6};
+ let map=[0,1,2,3,4,5,6],start=0;
+ if(pdate(t[0][0])===null){const mm={};t[0].map(norm).forEach((x,i)=>{if(x in keys)mm[keys[x]]=i});
+  if(Object.keys(mm).length>=4)map=map.map(i=>i in mm?mm[i]:i);start=1}
+ const out=[];
+ for(let i=start;i<t.length;i++){const r=t[i],d=pdate(r[map[0]]);if(!d)continue;
+  out.push({d,c:String(r[map[1]]).trim(),imp:cnt(r[map[2]]),clk:cnt(r[map[3]]),inv:pnum(r[map[4]]),conv:pnum(r[map[5]]),ing:pnum(r[map[6]])})}
+ return out}
+$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ try{const wb=XLSX.read(await f.arrayBuffer(),{type:"array",cellDates:true,raw:true});
+  rows=fromTable(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:""}));
+  if(!rows.length)throw 0;$("status").textContent="Cargado: "+f.name+" ("+rows.length+" filas).";resetF();render()}
+ catch(x){$("status").textContent="No pude leer el archivo. Revisa que tenga las 7 columnas."}};
+function resetF(){const ds=rows.map(r=>r.d).sort();$("f_d").value=ds[0]||"";$("f_h").value=ds[ds.length-1]||"";
+ const cs=[...new Set(rows.map(r=>r.c))];$("f_c").innerHTML="<option>Todos</option>"+cs.map(c=>"<option>"+c.replace(/</g,"&lt;")+"</option>").join("")}
+["f_d","f_h","f_c"].forEach(i=>$(i).onchange=render);
+const fmt=(n,d=0)=>isFinite(n)?n.toLocaleString("es-PE",{minimumFractionDigits:d,maximumFractionDigits:d}):"n/a";
+const isPaid=c=>/google|meta/.test(norm(c));
+function agg(a,b,c){const o={imp:0,clk:0,inv:0,conv:0,ing:0,convP:0,ingP:0,invP:0};
+ rows.forEach(r=>{if(r.d<a||r.d>b||(c!=="Todos"&&r.c!==c))return;
+  o.imp+=r.imp;o.clk+=r.clk;o.inv+=r.inv;o.conv+=r.conv;o.ing+=r.ing;if(isPaid(r.c)){o.invP+=r.inv;o.convP+=r.conv;o.ingP+=r.ing}});
+ o.ctr=o.imp?o.clk/o.imp:NaN;o.cpc=o.clk?o.inv/o.clk:NaN;o.cpa=o.convP?o.invP/o.convP:NaN;o.roas=o.invP?o.ingP/o.invP:NaN;return o}
+function shift(a,b){const A=new Date(a+"T00:00:00Z"),B=new Date(b+"T00:00:00Z"),n=Math.round((B-A)/864e5)+1;
+ return[iso(new Date(A-n*864e5)),iso(new Date(A-864e5))]}
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function render(){
+ const a=$("f_d").value||"0000-01-01",b=$("f_h").value||"9999-12-31",c=$("f_c").value||"Todos";
+ const cur=agg(a,b,c);let prev=null;if($("f_d").value&&$("f_h").value){const[p1,p2]=shift(a,b);prev=agg(p1,p2,c)}
+ const defs=[["Ingresos (S/)","ing",v=>"S/ "+fmt(v)],["Inversión (S/)","inv",v=>"S/ "+fmt(v)],["Conversiones","conv",v=>fmt(v)],["ROAS (Google + Meta)","roas",v=>fmt(v,2)]];
+ $("kpis").innerHTML=defs.map(([l,k,f])=>{let d="— vs. período ant.";
+  if(prev&&isFinite(cur[k])&&isFinite(prev[k])&&prev[k]){const x=cur[k]/prev[k]-1;d=(x>=0?"▲ ":"▼ ")+Math.abs(x*100).toFixed(1)+"% vs. período ant."}
+  return `<div class="kpi"><div class="l">${l}</div><div class="v">${f(cur[k])}</div><div class="d">${d}</div></div>`}).join("");
+ const wk={};rows.forEach(r=>{if(r.d<a||r.d>b||(c!=="Todos"&&r.c!==c))return;wk[r.d]=(wk[r.d]||0)+r.conv});
+ const ws=Object.keys(wk).sort(),lab=ws.map(d=>d.slice(8)+"/"+d.slice(5,7));
+ const chs=(c==="Todos")?[...new Set(rows.map(r=>r.c))]:[c],byc=chs.map(x=>agg(a,b,x));
+ const tx=css("--muted"),gr=css("--line");
+ const opt={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:tx},grid:{display:false}},y:{beginAtZero:true,ticks:{color:tx},grid:{color:gr}}}};
+ if(ch1)ch1.destroy();if(ch2)ch2.destroy();
+ ch1=new Chart($("c1"),{type:"line",data:{labels:lab,datasets:[{data:ws.map(d=>wk[d]),borderColor:css("--navy"),backgroundColor:css("--navy"),tension:0,pointRadius:3}]},options:opt});
+ ch2=new Chart($("c2"),{type:"bar",data:{labels:chs,datasets:[{data:byc.map(o=>Math.round(o.ing)),backgroundColor:css("--gold")}]},options:opt});
+ $("tch").innerHTML="<tr>"+["Canal","Impresiones","Clics","Inversión (S/)","Conversiones","Ingresos (S/)","CTR","CPC (S/)","CPA (S/)","ROAS"].map(h=>"<th>"+h+"</th>").join("")+"</tr>";
+ chs.forEach((x,i)=>{const o=byc[i],p=isPaid(x),tr=$("tch").insertRow();
+  [x,fmt(o.imp),fmt(o.clk),fmt(o.inv,2),fmt(o.conv),fmt(o.ing,2),isFinite(o.ctr)?(o.ctr*100).toFixed(2)+"%":"n/a",p?fmt(o.cpc,2):"n/a",p?fmt(o.cpa,2):"n/a",p?fmt(o.roas,2):"n/a"].forEach(v=>tr.insertCell().textContent=v)});
+}
+$("th").onclick=()=>{const dk=getComputedStyle(document.documentElement).colorScheme==="dark";document.documentElement.dataset.theme=dk?"light":"dark";render()};
+render();
+</script></body></html>
